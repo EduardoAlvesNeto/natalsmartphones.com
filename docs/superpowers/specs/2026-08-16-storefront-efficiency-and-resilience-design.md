@@ -13,7 +13,7 @@ A arquitetura separa corretamente o tráfego público do backend administrativo 
 
 ## Objetivos
 
-- Preservar o export estático da vitrine e o contrato público atual do catálogo.
+- Preservar `output: 'export'` na vitrine e no painel, com artefatos publicáveis em `out/`, além do contrato público atual do catálogo.
 - Reduzir atualizações de catálogo que não trazem benefício perceptível ao visitante.
 - Atualizar o catálogo imediatamente quando uma aba antiga voltar a ficar visível.
 - Garantir cache imutável para imagens cujas chaves contêm UUID.
@@ -99,7 +99,7 @@ O repositório documentará as seguintes configurações, mas não as aplicará:
 
 ## Painel administrativo
 
-`typescript.ignoreBuildErrors` será removido de `next.config.ts`. O build passa a ser o verificador de tipos de produção. Erros revelados por essa mudança serão corrigidos somente quando estiverem em código versionado do painel e sem alterar comportamento funcional.
+O painel permanece integralmente compatível com `output: 'export'`: não serão introduzidos SSR, ISR, API Routes, Server Actions nem outra dependência de servidor Next em produção. `typescript.ignoreBuildErrors` será removido de `next.config.ts`. O build passa a ser o verificador de tipos de produção. Erros revelados por essa mudança serão corrigidos somente quando estiverem em código versionado do painel e sem alterar comportamento funcional.
 
 O upload de imagens continuará aceitando JPEG e WebP. O `PUT` assinado incluirá `Cache-Control: public, max-age=31536000, immutable` além do `Content-Type` existente.
 
@@ -151,5 +151,6 @@ Um teste do fluxo de upload verificará que o `PUT` envia `Content-Type` e o mes
 - Novos uploads recebem cache imutável tanto na assinatura quanto no `PUT`.
 - Logs das seis Lambdas expiram após 30 dias em novos deploys.
 - O painel compila sem `ignoreBuildErrors`.
+- Os builds da vitrine e do painel preservam `output: 'export'` e geram `out/index.html`.
 - As Cache Rules e o procedimento de validação estão documentados.
 - Testes, lint e builds definidos nesta especificação terminam com sucesso.
