@@ -1,7 +1,9 @@
 # Eficiência e resiliência da vitrine Natal Smartphones
 
 **Data:** 2026-08-16  
-**Status:** aprovado para planejamento
+**Status:** aprovado para implementação
+
+> **Decisão de execução (2026-08-16):** por solicitação explícita do usuário, esta entrega não adiciona nem executa testes automatizados. A verificação será feita com TypeScript, lint, builds estáticos e empacotamento Serverless.
 
 ## Contexto
 
@@ -22,7 +24,6 @@ A arquitetura separa corretamente o tráfego público do backend administrativo 
 - Impedir que o build do painel ignore erros TypeScript.
 - Definir retenção finita para logs das Lambdas.
 - Documentar as regras externas de cache e publicação sem modificá-las automaticamente.
-- Adicionar cobertura automatizada para os comportamentos alterados.
 
 ## Fora de escopo
 
@@ -112,33 +113,11 @@ O upload de imagens continuará aceitando JPEG e WebP. O `PUT` assinado incluir�
 - Falha no upload por incompatibilidade de headers continua produzindo erro para o produto e impede a publicação, evitando catálogo com imagem inexistente.
 - Erros TypeScript do painel bloqueiam o build em vez de produzir artefato possivelmente inválido.
 
-## Testes e verificação
+## Verificação
 
-### Vitrine
-
-Será adicionada uma configuração mínima de Vitest com ambiente `jsdom` e Testing Library. Os testes cobrirão:
-
-- carregamento inicial do catálogo;
-- intervalo de cinco minutos;
-- ausência de atualização em aba oculta;
-- atualização ao retornar depois da janela de cinco minutos;
-- ausência de atualização ao retornar antes da janela;
-- atributos de carregamento da imagem do produto;
-- composição da página com a fronteira cliente extraída.
-
-### Lambda
-
-Um teste do gerador de URLs verificará que o comando assinado inclui o `CacheControl` imutável. Quando necessário, a construção do comando será extraída para uma função pura para evitar testar a AWS SDK por mocks frágeis.
-
-### Admin
-
-Um teste do fluxo de upload verificará que o `PUT` envia `Content-Type` e o mesmo `Cache-Control` assinado. A lógica de upload poderá ser extraída para uma função pequena que receba `fetch` como dependência, preservando o hook existente.
-
-### Comandos finais
-
-- Vitrine: `npm run test`, `npm run lint`, `npm run build`.
-- Lambda: `npm test` e `npx tsc --noEmit`.
-- Admin: testes adicionados, `npm run lint` e `npm run build` sem ignorar erros TypeScript.
+- Vitrine: `npx tsc --noEmit`, `npm run lint` e `npm run build`.
+- Lambda: `npx tsc --noEmit` e `npx serverless package --stage prod`.
+- Admin: `npx tsc --noEmit`, `npm run lint` e `npm run build` sem ignorar erros TypeScript.
 - Inspeção do diff para confirmar que arquivos não relacionados e alterações anteriores foram preservados.
 
 ## Critérios de aceite
@@ -153,4 +132,4 @@ Um teste do fluxo de upload verificará que o `PUT` envia `Content-Type` e o mes
 - O painel compila sem `ignoreBuildErrors`.
 - Os builds da vitrine e do painel preservam `output: 'export'` e geram `out/index.html`.
 - As Cache Rules e o procedimento de validação estão documentados.
-- Testes, lint e builds definidos nesta especificação terminam com sucesso.
+- TypeScript, lint, builds estáticos e empacotamento Serverless definidos nesta especificação terminam com sucesso.

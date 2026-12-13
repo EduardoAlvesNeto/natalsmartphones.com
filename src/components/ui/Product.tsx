@@ -1,22 +1,39 @@
-interface ProductProps {
-    title: string;
-    image: string;
-}
+import type { CatalogProduct } from '@/lib/catalog';
 
-export default function Product({ title, image }: ProductProps) {
-  return(
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex justify-center items-center size-[300px] bg-[#EBEBEB] rounded-xl">
-        <img src={image} alt="" className="size-[100%] object-contain" />
+export type ProductType = CatalogProduct;
+
+export function Product({ name, imageUrl, price, category }: ProductType) {
+  const message = `Olá! Tenho interesse no ${name}.`;
+  const formattedPrice = (price / 100).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+
+  return (
+    <article className="product-card">
+      <div className="product-image-wrap">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={name}
+            width={640}
+            height={640}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="product-image-placeholder">Imagem em atualização</div>
+        )}
       </div>
-
-      <p className="font-semibold text-lg">{title}</p>
-      <a 
-        className='flex justify-center gap-4 w-full bg-[#282828] px-10 py-4 rounded-full cursor-pointer'
-        href={`https://wa.me/8499919624?text=${'Olá, vi no site da NatalSmartphones esse ' + title + ' e gostaria de saber mais!'}`}
-      >
-        <span className='text-white'>Tenho interesse</span>
-      </a>
-    </div>
+      <div className="product-content">
+        <p className="product-category-name">{category}</p>
+        <h3>{name}</h3>
+        <strong className="product-price">{formattedPrice}</strong>
+        <span>Disponibilidade sob consulta.</span>
+        <a href={`https://wa.me/5584999919624?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
+          Consultar no WhatsApp <b aria-hidden="true">↗</b>
+        </a>
+      </div>
+    </article>
   );
 }

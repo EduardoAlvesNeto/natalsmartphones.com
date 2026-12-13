@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-08-16-storefront-efficiency-and-resilience-design.md`
 
+> **Execution override (2026-08-16):** the user explicitly requested no automated tests. Skip every test dependency, test file, test command, and RED/GREEN step below. Implement the production changes directly and verify only with TypeScript, lint, static Next.js builds, Serverless packaging, artifact inspection, and diff review.
+
 ## Global Constraints
 
 - Keep `output: 'export'` in both `natalsmartphones.com/next.config.ts` and `admin.marvora.com.br/next.config.ts`.

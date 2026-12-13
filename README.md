@@ -29,8 +29,39 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Publicação estática
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A vitrine usa `output: 'export'` e não exige servidor Next.js ou Node.js em produção.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Configure as variáveis públicas no ambiente de build:
+
+```dotenv
+NEXT_PUBLIC_CATALOG_ORIGIN=https://cdn.marvora.com.br
+NEXT_PUBLIC_CATALOG_TENANT=natalsmartphones
+```
+
+Gere o artefato e publique todo o conteúdo de `out/` no provedor estático:
+
+```bash
+npm install
+npm run build
+```
+
+## Cache do catálogo no Cloudflare
+
+O domínio `cdn.marvora.com.br` aponta para o bucket R2. As regras abaixo devem ser configuradas externamente no painel Cloudflare; este repositório não as aplica.
+
+| Caminho | Política | Edge TTL |
+| --- | --- | --- |
+| `/products/*` | conteúdo cacheável | 1 ano |
+| `/clients/*/releases/*` | Cache Everything | 1 ano |
+| `/clients/*/current.json` | Cache Everything | 60 segundos |
+
+Habilite também o Smart Tiered Cache para reduzir leituras no R2. Depois de aplicar as regras, consulte duas vezes um objeto imutável:
+
+```bash
+curl -I https://cdn.marvora.com.br/products/<object-key>
+curl -I https://cdn.marvora.com.br/products/<object-key>
+```
+
+A primeira resposta pode retornar `CF-Cache-Status: MISS`; a segunda deve retornar `CF-Cache-Status: HIT`.
